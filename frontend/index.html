@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ping API Test App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .status {
+            background: #f0f0f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .status-message {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        .status.loading .status-message {
+            color: #ff9800;
+        }
+
+        .status.error .status-message {
+            color: #f44336;
+        }
+
+        .status.success .status-message {
+            color: #4caf50;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .info {
+            background: #e3f2fd;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #1976d2;
+            line-height: 1.6;
+        }
+
+        .info code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏓 Ping API Test</h1>
+        
+        <div class="status" id="status">
+            <div class="status-label">Status</div>
+            <div class="status-message">Ready</div>
+        </div>
+
+        <button id="pingButton" onclick="sendPing()">
+            🚀 Click to Ping Backend
+        </button>
+
+        <div class="info">
+            <strong>ℹ️ How it works:</strong><br>
+            1. Click the button above<br>
+            2. Frontend calls backend API<br>
+            3. Backend responds with "pong"<br>
+            4. Message displays below
+        </div>
+
+        <div class="timestamp" id="timestamp"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api/ping';
+
+        async function sendPing() {
+            const button = document.getElementById('pingButton');
+            const status = document.getElementById('status');
+            const statusMessage = status.querySelector('.status-message');
+
+            // Disable button and show loading state
+            button.disabled = true;
+            status.className = 'status loading';
+            statusMessage.textContent = 'Sending ping...';
+
+            try {
+                console.log('📤 Sending request to:', API_URL);
+                
+                const response = await fetch(API_URL, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('📥 Response received:', data);
+
+                // Show success state
+                status.className = 'status success';
+                statusMessage.textContent = `✅ ${data.message.toUpperCase()}`;
+                
+                updateTimestamp(data.timestamp);
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                status.className = 'status error';
+                statusMessage.textContent = `❌ Error: ${error.message}`;
+            } finally {
+                // Re-enable button
+                button.disabled = false;
+            }
+        }
+
+        function updateTimestamp(timestamp) {
+            const timestampEl = document.getElementById('timestamp');
+            if (timestamp) {
+                const date = new Date(timestamp);
+                timestampEl.textContent = `Responded at: ${date.toLocaleTimeString()}`;
+            }
+        }
+
+        // Show initial status
+        window.addEventListener('load', () => {
+            console.log('🌐 Frontend loaded');
+            console.log('Backend URL:', API_URL);
+        });
+    </script>
+</body>
+</html>
